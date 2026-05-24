@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Zillow Calculator",
+  "version": "1.0.0",
+  "description": "Extract property data from Zillow listings and calculate investment metrics",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "tabs"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Zillow Calculator"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.zillow.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "host_permissions": [
+    "*://*.zillow.com/*"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["content.js"],
+      "matches": ["*://*.zillow.com/*"]
+    }
+  ]
+} 

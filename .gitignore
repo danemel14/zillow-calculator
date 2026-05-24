@@ -1,0 +1,11 @@
+.DS_Store
+Thumbs.db
+*.xls
+*.xlsx
+*.csv
+.env
+.env.*
+node_modules/
+.vscode/
+.idea/
+*.log

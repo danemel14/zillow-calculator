@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Zillow Calculator</title>
+    <style>
+        body {
+            width: 400px;
+            padding: 15px;
+            font-family: Arial, sans-serif;
+        }
+        .header {
+            padding: 15px;
+            font-family: Arial, sans-serif;
+        }
+        .header h1 {
+            font-size: 18px;
+            margin: 0;
+            color: #1a73e8;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background: #1557b0;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .loading {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .data-preview {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            align-items: center;
+        }
+        .data-label {
+            font-weight: bold;
+            color: #666;
+            width: 120px;
+            flex-shrink: 0;
+        }
+        .data-value {
+            color: #333;
+            flex: 1;
+        }
+        .data-input {
+            flex: 1;
+            padding: 3px;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            font-size: 11px;
+            background: white;
+        }
+        .data-input:focus {
+            border-color: #1a73e8;
+            outline: none;
+        }
+        .calculator-section {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f0f8ff;
+            border: 1px solid #1a73e8;
+            border-radius: 4px;
+        }
+        .calculator-section h3 {
+            margin: 0 0 10px 0;
+            color: #1a73e8;
+            font-size: 14px;
+        }
+        .input-group {
+            margin-bottom: 8px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 4px;
+            border: 1px solid #ddd;
+            border-radius: 2px;
+            font-size: 12px;
+        }
+        .results-section {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .results-section h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+            font-size: 14px;
+        }
+        .metric-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 8px;
+            margin: 5px 0;
+            text-align: center;
+        }
+        .metric-label {
+            font-size: 10px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+        .metric-value {
+            font-size: 16px;
+            font-weight: bold;
+            color: #1a73e8;
+        }
+        .grade {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .grade.A { color: #28a745; }
+        .grade.B { color: #17a2b8; }
+        .grade.C { color: #ffc107; }
+        .grade.D { color: #fd7e14; }
+        .grade.F { color: #dc3545; }
+        .tabs {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        .tab {
+            flex: 1;
+            padding: 8px;
+            text-align: center;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .tab.active {
+            background: #1a73e8;
+            color: white;
+            border-color: #1a73e8;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .section-header {
+            font-weight: bold;
+            color: #1a73e8;
+            margin: 10px 0 5px 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏠 Zillow Calculator</h1>
+    </div>
+    
+    <div class="tabs">
+        <div class="tab active" data-tab="extract">Extract & Calculate</div>
+        <div class="tab" data-tab="results">Results</div>
+    </div>
+    
+    <div id="extract-tab" class="tab-content active">
+        <button id="extractBtn">Extract Property Data</button>
+        <div id="status"></div>
+        <div id="dataPreview" class="data-preview" style="display: none;"></div>
+        <div id="calculatorSection" class="calculator-section" style="display: none;">
+            <h3>Loan Information</h3>
+            <div class="input-group">
+                <label for="purchaseType">Purchase Type</label>
+                <select id="purchaseType" style="width: 100%; padding: 4px; border: 1px solid #ddd; border-radius: 2px; font-size: 12px;">
+                    <option value="loan">Loan (Mortgage)</option>
+                    <option value="cash">Buy in Full (Cash)</option>
+                    <option value="dual">Dual Financing (Assume + 2nd Loan)</option>
+                </select>
+            </div>
+            <div id="loanFields">
+                <div class="input-group">
+                    <label for="downPaymentPercent">Down Payment (%)</label>
+                    <input type="number" id="downPaymentPercent" value="20" step="1" min="3" max="50">
+                </div>
+                <div class="input-group">
+                    <label for="interestRate">Interest Rate (%)</label>
+                    <input type="number" id="interestRate" value="6.5" step="0.1" min="1" max="15">
+                </div>
+                <div class="input-group">
+                    <label for="loanTerm">Loan Term (years)</label>
+                    <input type="number" id="loanTerm" value="30" step="5" min="10" max="50">
+                </div>
+                <div class="input-group">
+                    <label for="closingCosts">Closing Costs ($)</label>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="number" id="closingCosts" value="0" step="100" min="0" style="flex: 1;">
+                        <label style="font-size: 10px; white-space: nowrap;">
+                            <input type="checkbox" id="autoClosingCosts" style="margin-right: 4px;">
+                            Auto-calc
+                        </label>
+                    </div>
+                </div>
+                <div id="closingCostsFields" style="display: none;">
+                    <div class="input-group">
+                        <label for="closingCostPercent">Closing Cost % of Home Price</label>
+                        <input type="number" id="closingCostPercent" value="5" step="0.1" min="0" max="15" placeholder="Fixed at 5%">
+                    </div>
+                    <div class="input-group">
+                        <label for="baseClosingCosts">Base Closing Costs ($)</label>
+                        <input type="number" id="baseClosingCosts" value="0" step="100" min="0" placeholder="Included in fixed 5%">
+                    </div>
+                </div>
+            </div>
+            <div id="assumeLoanFields" style="display: none;">
+                <h4 style="margin: 10px 0 5px 0; font-size: 12px; color: #666;">First Loan (Assumed)</h4>
+                <div class="input-group">
+                    <label for="existingLoanBalance">Existing Loan Balance ($)</label>
+                    <input type="number" id="existingLoanBalance" placeholder="Enter remaining loan amount">
+                </div>
+                <div class="input-group">
+                    <label for="existingInterestRate">Existing Interest Rate (%)</label>
+                    <input type="number" id="existingInterestRate" step="0.1" min="1" max="15" placeholder="Enter current rate">
+                </div>
+                <div class="input-group">
+                    <label for="remainingTerm">Remaining Term (years)</label>
+                    <input type="number" id="remainingTerm" step="1" min="1" max="50" placeholder="Years left on loan">
+                </div>
+                <div class="input-group">
+                    <label for="assumptionFee">Assumption Fee ($)</label>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="number" id="assumptionFee" placeholder="Fee to assume loan" style="flex: 1;">
+                        <label style="font-size: 10px; white-space: nowrap;">
+                            <input type="checkbox" id="autoAssumptionFee" style="margin-right: 4px;">
+                            Auto-calc
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div id="secondLoanFields" style="display: none;">
+                <h4 style="margin: 10px 0 5px 0; font-size: 12px; color: #666;">Second Loan Details</h4>
+                <div class="input-group">
+                    <label for="dualDownPayment">Down Payment ($)</label>
+                    <input type="number" id="dualDownPayment" placeholder="Enter desired down payment amount">
+                </div>
+                <div class="input-group">
+                    <label for="secondLoanAmount">Second Loan Amount ($)</label>
+                    <input type="number" id="secondLoanAmount" placeholder="Amount for second mortgage">
+                </div>
+                <div class="input-group">
+                    <label for="secondInterestRate">Second Loan Rate (%)</label>
+                    <input type="number" id="secondInterestRate" value="7.5" step="0.1" min="1" max="15">
+                </div>
+                <div class="input-group">
+                    <label for="secondLoanTerm">Second Loan Term (years)</label>
+                    <input type="number" id="secondLoanTerm" value="30" step="5" min="10" max="50">
+                </div>
+                <div class="input-group">
+                    <label for="secondLoanFee">Second Loan Fee ($)</label>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="number" id="secondLoanFee" placeholder="Origination/closing costs" style="flex: 1;">
+                        <label style="font-size: 10px; white-space: nowrap;">
+                            <input type="checkbox" id="autoSecondLoanFee" style="margin-right: 4px;">
+                            Auto-calc
+                        </label>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="dualClosingCosts">Total Closing Costs ($)</label>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input type="number" id="dualClosingCosts" value="0" step="100" min="0" style="flex: 1;">
+                        <label style="font-size: 10px; white-space: nowrap;">
+                            <input type="checkbox" id="autoDualClosingCosts" style="margin-right: 4px;">
+                            Auto-calc
+                        </label>
+                    </div>
+                </div>
+                <div id="dualClosingCostsFields" style="display: none;">
+                    <div class="input-group">
+                        <label for="dualClosingCostPercent">Closing Cost % of Total Loans</label>
+                        <input type="number" id="dualClosingCostPercent" value="2.5" step="0.1" min="0.5" max="5" placeholder="e.g., 2.5 for 2.5%">
+                    </div>
+                    <div class="input-group">
+                        <label for="dualBaseClosingCosts">Base Closing Costs ($)</label>
+                        <input type="number" id="dualBaseClosingCosts" value="4500" step="100" min="0" placeholder="Fixed fees (appraisal, title, etc.)">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button id="updateDataBtn" style="display: none;">Update Data & Calculate</button>
+    </div>
+    
+    <div id="results-tab" class="tab-content">
+        <div id="resultsSection" class="results-section" style="display: none;">
+            <h3>📊 Investment Analysis</h3>
+            <div id="resultsGrid"></div>
+            <button id="exportBtn" style="margin-top: 15px; background: #28a745;">📥 Export Spreadsheet</button>
+        </div>
+    </div>
+    
+    <script src="popup.js"></script>
+</body>
+</html> 
